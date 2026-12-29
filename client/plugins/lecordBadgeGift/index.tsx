@@ -13,7 +13,7 @@ async function check() {
     try {
         const { body } = await RestAPI.get({ url: `/users/${me.id}/profile` });
         // only badges made in the admin panel have long number ids
-        const badges: Badge[] = (body.badges ?? []).filter((b: Badge) => /^\d{15,}$/.test(b.id));
+        const badges: Badge[] = (body.badges ?? []).filter((b: Badge) => /^\d{15,}$/.test(b.id) && !b.id.startsWith("90000000000000000"));
         const key = `lecord-badges-${me.id}`;
         const seen: string[] = (await DataStore.get(key)) ?? [];
         const fresh = badges.filter(b => !seen.includes(b.id));

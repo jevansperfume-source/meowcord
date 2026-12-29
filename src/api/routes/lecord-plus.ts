@@ -21,11 +21,11 @@ const load = (): Record<string, number> => {
 async function updateBadge(userId: string, since: number) {
     const months = Math.floor((Date.now() - since) / (30 * 86400000));
     const name = TIERS.find(([min]) => months >= min)![1];
-    const id = `lecordplus-${name}`;
+    const id = `90000000000000000${10 + TIERS.findIndex(t => t[1] === name)}`;
     if (!(await Badge.findOne({ where: { id } })))
         await Badge.create({ id, description: `Lecord+ ${name[0].toUpperCase()}${name.slice(1)}`, icon: `lecordplus_${name}` }).save();
     const user = await User.findOneOrFail({ where: { id: userId }, select: { id: true, badge_ids: true } });
-    const others = (user.badge_ids ?? []).filter(b => !b.startsWith("lecordplus-"));
+    const others = (user.badge_ids ?? []).filter(b => !String(b).startsWith("90000000000000000"));
     await User.update({ id: userId }, { badge_ids: [...others, id] });
     return name;
 }
