@@ -5,11 +5,9 @@ import { Badge, User } from "@spacebar/database";
 
 const router = Router({ mergeParams: true });
 const FILE = "lecord-plus.json";
-const TIERS = [
-    { months: 12, name: "platinum" },
-    { months: 6, name: "gold" },
-    { months: 3, name: "silver" },
-    { months: 0, name: "bronze" },
+const TIERS: [number, string][] = [
+    [72, "opal"], [60, "ruby"], [36, "emerald"], [24, "diamond"], [12, "platinum"],
+    [6, "gold"], [3, "silver"], [1, "bronze"], [0, "starter"],
 ];
 
 const load = (): Record<string, number> => {
@@ -22,13 +20,14 @@ const load = (): Record<string, number> => {
 
 async function updateBadge(userId: string, since: number) {
     const months = Math.floor((Date.now() - since) / (30 * 86400000));
-    const { name } = TIERS.find(t => months >= t.months)!;
+    const name = TIERS.find(([min]) => months >= min)![1];
     const id = `lecordplus-${name}`;
     if (!(await Badge.findOne({ where: { id } })))
         await Badge.create({ id, description: `Lecord+ ${name[0].toUpperCase()}${name.slice(1)}`, icon: `lecordplus_${name}` }).save();
     const user = await User.findOneOrFail({ where: { id: userId }, select: { id: true, badge_ids: true } });
     const others = (user.badge_ids ?? []).filter(b => !b.startsWith("lecordplus-"));
     await User.update({ id: userId }, { badge_ids: [...others, id] });
+    return name;
 }
 
 router.get("/", route({ spacebarOnly: true }), async (req: Request, res: Response) => {
@@ -41,8 +40,7 @@ router.post("/", route({ spacebarOnly: true }), async (req: Request, res: Respon
     const claims = load();
     claims[req.user_id] ??= Date.now();
     writeFileSync(FILE, JSON.stringify(claims));
-    await updateBadge(req.user_id, claims[req.user_id]);
-    res.json({ claimed: true });
+    res.json({ tier: await updateBadge(req.user_id, claims[req.user_id]) });
 });
 
 export default router;
