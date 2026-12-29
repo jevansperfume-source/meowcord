@@ -33,7 +33,7 @@ async function updateBadge(userId: string, since: number) {
 router.get("/", route({ spacebarOnly: true }), async (req: Request, res: Response) => {
     const since = load()[req.user_id];
     if (since) await updateBadge(req.user_id, since);
-    res.json({ claimed: !!since, admin: req.rights.has("OPERATOR") });
+    res.json({ claimed: !!since, since, admin: req.rights.has("OPERATOR") });
 });
 
 router.post("/", route({ spacebarOnly: true }), async (req: Request, res: Response) => {
